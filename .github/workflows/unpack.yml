@@ -1,0 +1,29 @@
+name: Unpack publico logo HS
+on:
+  push:
+    paths: ['.github/workflows/unpack.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and unpack build
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          gh release download publico-logo-hs-20261231 --pattern 'holy-splitter-publico-2027-logo.zip' --dir /tmp/build
+          mkdir -p /tmp/site
+          unzip -q /tmp/build/holy-splitter-publico-2027-logo.zip -d /tmp/site
+          ls -la /tmp/site
+          test -f /tmp/site/index.html
+          find . -mindepth 1 -maxdepth 1 ! -name '.git' -exec rm -rf {} +
+          cp -a /tmp/site/. .
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -m 'Actualiza enlace publico Holy con logo HS'
+          git push
